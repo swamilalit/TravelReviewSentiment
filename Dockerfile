@@ -4,6 +4,8 @@ FROM python:3.12-slim AS base
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
     MODEL_DIR=/models/distilbert-tripadvisor
 
+LABEL org.opencontainers.image.source="https://github.com/swamilalit/TravelReviewSentiment" \
+      org.opencontainers.image.licenses="MIT"
 WORKDIR /app
 # CPU-only torch keeps the image ~1 GB smaller than the default CUDA wheel.
 RUN pip install torch --index-url https://download.pytorch.org/whl/cpu
