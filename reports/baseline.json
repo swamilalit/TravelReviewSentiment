@@ -1,0 +1,12 @@
+{
+  "model": "TF-IDF + LogisticRegression",
+  "accuracy": 0.9634,
+  "macro_f1": 0.9377,
+  "negative_recall": 0.913,
+  "negative_f1": 0.8977,
+  "roc_auc": 0.9924,
+  "negative_pr_auc": 0.9693,
+  "train_seconds": 3.1,
+  "ms_per_review_cpu": 0.099,
+  "n_test": 1831
+}

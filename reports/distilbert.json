@@ -1,0 +1,38 @@
+{
+  "model": "DistilBERT (fine-tuned)",
+  "accuracy": 0.9612,
+  "macro_f1": 0.9351,
+  "negative_recall": 0.9286,
+  "negative_f1": 0.8939,
+  "roc_auc": 0.9923,
+  "negative_pr_auc": 0.9736,
+  "train_seconds": 831.2,
+  "ms_per_review_mps": 8.408,
+  "n_test": 1831,
+  "device": "mps",
+  "epochs": 2,
+  "lr": 3e-05,
+  "max_len": 256,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.2287,
+      "accuracy": 0.9612,
+      "macro_f1": 0.9361,
+      "negative_recall": 0.9533,
+      "negative_f1": 0.896,
+      "roc_auc": 0.9923,
+      "negative_pr_auc": 0.9708
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.1,
+      "accuracy": 0.9629,
+      "macro_f1": 0.938,
+      "negative_recall": 0.9408,
+      "negative_f1": 0.8988,
+      "roc_auc": 0.9918,
+      "negative_pr_auc": 0.969
+    }
+  ]
+}

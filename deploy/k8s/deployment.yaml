@@ -1,0 +1,69 @@
+# Kubernetes deployment for the sentiment API.
+# The model is copied from object storage into a shared volume by an init container,
+# so the image stays model-agnostic and a new model version is a config change, not a rebuild.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: review-sentiment
+  labels: { app: review-sentiment }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: review-sentiment }
+  template:
+    metadata:
+      labels: { app: review-sentiment }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      initContainers:
+        - name: fetch-model
+          image: amazon/aws-cli:2.17.0
+          command: ["aws", "s3", "sync", "$(MODEL_URI)", "/models/distilbert-tripadvisor"]
+          env:
+            - name: MODEL_URI
+              valueFrom: { configMapKeyRef: { name: review-sentiment-config, key: model_uri } }
+          volumeMounts: [{ name: models, mountPath: /models }]
+      containers:
+        - name: api
+          image: ghcr.io/swamilalit/travelreviewsentiment:latest
+          ports: [{ containerPort: 8000 }]
+          resources:
+            requests: { cpu: "500m", memory: "1Gi" }
+            limits: { cpu: "2", memory: "2Gi" }
+          readinessProbe:
+            httpGet: { path: /health, port: 8000 }
+            initialDelaySeconds: 5
+          livenessProbe:
+            httpGet: { path: /health, port: 8000 }
+            periodSeconds: 30
+          volumeMounts: [{ name: models, mountPath: /models, readOnly: true }]
+      volumes:
+        - name: models
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: review-sentiment
+spec:
+  selector: { app: review-sentiment }
+  ports: [{ port: 80, targetPort: 8000 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: review-sentiment
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: review-sentiment }
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: review-sentiment-config
+data:
+  model_uri: s3://YOUR-BUCKET/models/distilbert-tripadvisor/v1
