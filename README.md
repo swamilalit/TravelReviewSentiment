@@ -57,6 +57,8 @@ uv venv && uv pip install -e ".[data,serve,dev]" mlflow
 
 python -m travelsentiment.baseline          # 3 s: downloads data, builds splits, scores TF-IDF
 python -m travelsentiment.train --epochs 2  # ~14 min on an M1 GPU (MPS), faster on CUDA
+# or skip training and download the released weights (236 MB):
+# curl -L https://github.com/swamilalit/TravelReviewSentiment/releases/download/v1.0.0/distilbert-tripadvisor.tar.gz | tar xz -C models/
 python -m travelsentiment.compare           # writes reports/comparison.md
 
 python -m travelsentiment.predict "Mouldy bathroom and rude staff" "Lovely view, would stay again"
